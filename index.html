@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Quiz App</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      overflow:hidden;
+    }
+
+    .quiz-container{
+      width:100%;
+      max-width:900px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(18px);
+      border-radius:30px;
+      padding:35px;
+      border:1px solid rgba(255,255,255,0.1);
+      box-shadow:0 15px 45px rgba(0,0,0,0.4);
+      animation:fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .top-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+      color:white;
+      flex-wrap:wrap;
+      gap:15px;
+    }
+
+    .logo{
+      font-size:2rem;
+      font-weight:700;
+    }
+
+    .timer{
+      background:#ef4444;
+      width:70px;
+      height:70px;
+      border-radius:50%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:1.5rem;
+      font-weight:700;
+      box-shadow:0 8px 20px rgba(239,68,68,0.4);
+    }
+
+    .question-count{
+      color:#cbd5e1;
+      margin-bottom:15px;
+      font-size:1rem;
+    }
+
+    .question{
+      color:white;
+      font-size:2rem;
+      font-weight:600;
+      margin-bottom:35px;
+      line-height:1.5;
+      text-align:center;
+    }
+
+    .options{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .option{
+      padding:25px;
+      border-radius:20px;
+      color:white;
+      font-size:1.1rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+      text-align:center;
+      user-select:none;
+    }
+
+    .option:hover{
+      transform:scale(1.03);
+    }
+
+    .option:nth-child(1){
+      background:#ef4444;
+    }
+
+    .option:nth-child(2){
+      background:#3b82f6;
+    }
+
+    .option:nth-child(3){
+      background:#eab308;
+      color:black;
+    }
+
+    .option:nth-child(4){
+      background:#22c55e;
+    }
+
+    .option.selected{
+      border:4px solid white;
+      transform:scale(1.03);
+    }
+
+    .bottom-bar{
+      margin-top:30px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+
+    .progress{
+      flex:1;
+      height:12px;
+      background:rgba(255,255,255,0.1);
+      border-radius:20px;
+      overflow:hidden;
+    }
+
+    .progress-bar{
+      width:0%;
+      height:100%;
+      background:linear-gradient(135deg,#06b6d4,#3b82f6);
+      transition:0.4s;
+    }
+
+    .next-btn{
+      border:none;
+      padding:14px 25px;
+      border-radius:15px;
+      background:white;
+      color:#0f172a;
+      font-size:1rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .next-btn:hover{
+      transform:translateY(-2px);
+    }
+
+    .result-box{
+      display:none;
+      text-align:center;
+      color:white;
+    }
+
+    .result-box h2{
+      font-size:3rem;
+      margin-bottom:20px;
+    }
+
+    .score{
+      font-size:4rem;
+      font-weight:700;
+      color:#38bdf8;
+      margin-bottom:20px;
+    }
+
+    .restart-btn{
+      border:none;
+      padding:16px 30px;
+      border-radius:16px;
+      background:linear-gradient(135deg,#06b6d4,#3b82f6);
+      color:white;
+      font-size:1rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .restart-btn:hover{
+      transform:scale(1.05);
+    }
+
+    @media(max-width:700px){
+
+      .options{
+        grid-template-columns:1fr;
+      }
+
+      .question{
+        font-size:1.4rem;
+      }
+
+      .timer{
+        width:60px;
+        height:60px;
+        font-size:1.2rem;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container">
+
+    <div id="quizBox">
+
+      <div class="top-bar">
+
+        <div class="logo">🎮 Quiz Game</div>
+
+        <div class="timer" id="timer">15</div>
+
+      </div>
+
+      <div class="question-count" id="questionCount"></div>
+
+      <div class="question" id="question"></div>
+
+      <div class="options" id="options"></div>
+
+      <div class="bottom-bar">
+
+        <div class="progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <button class="next-btn" id="nextBtn">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="result-box" id="resultBox">
+
+      <h2>🏆 Quiz Completed!</h2>
+
+      <div class="score" id="score"></div>
+
+      <p>You performed amazingly! 🚀</p>
+
+      <br>
+
+      <button class="restart-btn" onclick="restartQuiz()">
+        Restart Quiz
+      </button>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    const quizData = [
+
+      {
+        question:"Which language is used for web page structure?",
+        options:["HTML","CSS","Python","Java"],
+        answer:"HTML"
+      },
+
+      {
+        question:"Which language is used for styling web pages?",
+        options:["Python","CSS","Java","SQL"],
+        answer:"CSS"
+      },
+
+      {
+        question:"Which language is used for website interactivity?",
+        options:["JavaScript","C","C++","PHP"],
+        answer:"JavaScript"
+      },
+
+      {
+        question:"Which tag is used to insert images in HTML?",
+        options:["<img>","<image>","<pic>","<src>"],
+        answer:"<img>"
+      }
+
+    ];
+
+    const question=document.getElementById("question");
+    const options=document.getElementById("options");
+    const nextBtn=document.getElementById("nextBtn");
+    const resultBox=document.getElementById("resultBox");
+    const quizBox=document.getElementById("quizBox");
+    const scoreText=document.getElementById("score");
+    const progressBar=document.getElementById("progressBar");
+    const questionCount=document.getElementById("questionCount");
+    const timer=document.getElementById("timer");
+
+    let currentQuestion=0;
+    let score=0;
+    let selectedOption=null;
+    let timeLeft=15;
+    let interval;
+
+    loadQuestion();
+
+    function loadQuestion(){
+
+      selectedOption=null;
+
+      startTimer();
+
+      const currentQuiz=quizData[currentQuestion];
+
+      question.innerText=currentQuiz.question;
+
+      questionCount.innerText=
+      `Question ${currentQuestion+1} of ${quizData.length}`;
+
+      progressBar.style.width=
+      `${(currentQuestion/quizData.length)*100}%`;
+
+      options.innerHTML="";
+
+      currentQuiz.options.forEach(option=>{
+
+        const button=document.createElement("div");
+
+        button.classList.add("option");
+
+        button.innerText=option;
+
+        button.onclick=()=>selectOption(button,option);
+
+        options.appendChild(button);
+
+      });
+
+    }
+
+    function selectOption(button,option){
+
+      const allOptions=document.querySelectorAll(".option");
+
+      allOptions.forEach(btn=>
+      btn.classList.remove("selected"));
+
+      button.classList.add("selected");
+
+      selectedOption=option;
+
+    }
+
+    nextBtn.addEventListener("click",nextQuestion);
+
+    function nextQuestion(){
+
+      clearInterval(interval);
+
+      if(selectedOption===quizData[currentQuestion].answer){
+        score++;
+      }
+
+      currentQuestion++;
+
+      if(currentQuestion<quizData.length){
+        loadQuestion();
+      }
+      else{
+        showResult();
+      }
+
+    }
+
+    function showResult(){
+
+      quizBox.style.display="none";
+
+      resultBox.style.display="block";
+
+      progressBar.style.width="100%";
+
+      scoreText.innerText=
+      `${score} / ${quizData.length}`;
+
+    }
+
+    function restartQuiz(){
+
+      currentQuestion=0;
+      score=0;
+
+      quizBox.style.display="block";
+      resultBox.style.display="none";
+
+      loadQuestion();
+
+    }
+
+    function startTimer(){
+
+      clearInterval(interval);
+
+      timeLeft=15;
+
+      timer.innerText=timeLeft;
+
+      interval=setInterval(()=>{
+
+        timeLeft--;
+
+        timer.innerText=timeLeft;
+
+        if(timeLeft===0){
+
+          clearInterval(interval);
+
+          currentQuestion++;
+
+          if(currentQuestion<quizData.length){
+            loadQuestion();
+          }
+          else{
+            showResult();
+          }
+
+        }
+
+      },1000);
+
+    }
+
+  </script>
+
+</body>
+</html>
